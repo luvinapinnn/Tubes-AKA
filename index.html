@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analisis Algoritma Permutasi — Iteratif vs Rekursif</title>
+  <meta
+    name="description"
+    content="Aplikasi web bergaya kartun yang responsif dan interaktif untuk membandingkan algoritma permutasi Iteratif (Heap's) vs Rekursif Murni."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="comic-doodles" aria-hidden="true"></div>
+
+  <!-- Header & Navigasi Multi-Halaman -->
+  <header class="toon-header">
+    <div class="container header-top">
+      <div class="brand">
+        <div>
+          <div class="brand-title-line">
+            <h1>Analisis Permutasi</h1>
+            <span class="sticker-badge mono">O(n!)</span>
+          </div>
+          <p class="brand-sub">Iteratif (Heap's Algorithm) vs Rekursif Murni &bull; 1.000 Siswa</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-sticker" id="apiStatusBadge" title="Sumber benchmark">
+          <span class="status-dot" id="apiStatusDot"></span>
+          <span id="apiStatusText">Mode Browser JS</span>
+        </div>
+
+        <button
+          type="button"
+          class="toon-icon-btn"
+          id="themeToggle"
+          aria-label="Ganti tema siang atau malam"
+          title="Ganti Tema Siang / Malam"
+        >
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0-15a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM4.93 4.93a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 0 1-1.42 1.42L4.93 6.34a1 1 0 0 1 0-1.41Zm11.31 11.31a1 1 0 0 1 1.42 0l1.41 1.42a1 1 0 1 1-1.41 1.41l-1.42-1.41a1 1 0 0 1 0-1.42ZM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1ZM7.76 16.24a1 1 0 0 1 0 1.42l-1.42 1.41a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 0 1 1.42 0Zm11.31-11.31a1 1 0 0 1 0 1.41l-1.41 1.42a1 1 0 1 1-1.42-1.42l1.42-1.41a1 1 0 0 1 1.41 0Z"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.1 2.5a1 1 0 0 0-.9 1.38A7 7 0 0 1 18.62 14a7.5 7.5 0 1 1-9.5-10.12 1 1 0 0 0 .35-1.38A9.5 9.5 0 1 0 21.5 14.6a1 1 0 0 0-1.37-1.15 5.5 5.5 0 0 1-7.25-7.25 1 1 0 0 0-.78-3.7Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bar Navigasi Halaman -->
+    <nav class="container nav-tabs" aria-label="Navigasi Halaman">
+      <button type="button" class="nav-tab active" data-view="beranda">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.71 2.29a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 1.42 1.42L4 12.41V20a2 2 0 0 0 2 2h4v-6h4v6h4a2 2 0 0 0 2-2v-7.59l.29.3a1 1 0 0 0 1.42-1.42l-9-9Z" />
+        </svg>
+        <span>Beranda</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="grafik">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="13" width="4" height="8" rx="1.5" />
+          <rect x="10" y="8" width="4" height="13" rx="1.5" />
+          <rect x="17" y="3" width="4" height="18" rx="1.5" />
+        </svg>
+        <span>Grafik</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="tabel">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M4 4a2 2 0 0 0-2 2v2h20V6a2 2 0 0 0-2-2H4Zm-2 6v4h9v-4H2Zm11 0v4h9v-4h-9Zm-11 6v2a2 2 0 0 0 2 2h7v-4H2Zm11 0v4h7a2 2 0 0 0 2-2v-2h-9Z" />
+        </svg>
+        <span>Tabel Data</span>
+      </button>
+      <button type="button" class="nav-tab" data-view="simulasi">
+        <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1.5 13.7V8.3a.8.8 0 0 1 1.24-.67l5.55 3.7a.8.8 0 0 1 0 1.34l-5.55 3.7a.8.8 0 0 1-1.24-.67Z" />
+        </svg>
+        <span>Simulasi &amp; Info</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container page-stage">
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 1: BERANDA & KONTROL                                          -->
+    <!-- ===================================================================== -->
+    <section class="view-section active" id="view-beranda" aria-label="Halaman Beranda dan Kontrol">
+      <div class="speech-bubble" id="statusBanner" role="status" aria-live="polite">
+        <span class="bubble-tag mono" id="sourceTag">SIAP</span>
+        <span id="statusBannerText">Menyiapkan arena adu cepat permutasi...</span>
+      </div>
+
+      <div class="home-layout">
+        <!-- Kartu Pengaturan Input -->
+        <article class="toon-card card-controls">
+          <div class="card-head">
+            <span class="step-pill">Langkah 1</span>
+            <h2>Atur Pengujian Algoritma</h2>
+          </div>
+
+          <!-- Pilih Algoritma -->
+          <div class="field-block">
+            <label class="field-label">Pilih Metode Algoritma</label>
+            <div class="algo-pills" role="group" aria-label="Pilihan metode algoritma">
+              <button type="button" class="seg-btn active" data-algo="both" aria-pressed="true">
+                Keduanya
+              </button>
+              <button type="button" class="seg-btn" data-algo="iterative" aria-pressed="false">
+                <span class="dot dot-iter"></span> Iteratif
+              </button>
+              <button type="button" class="seg-btn" data-algo="recursive" aria-pressed="false">
+                <span class="dot dot-rek"></span> Rekursif
+              </button>
+            </div>
+          </div>
+
+          <!-- Input Size -->
+          <div class="field-block">
+            <div class="label-split">
+              <label for="inputSizeNumber" class="field-label">Input Size (N Kelompok)</label>
+              <span class="sticker-count mono" id="previewPermutasi">N=8 &rarr; 40.320</span>
+            </div>
+
+            <div class="size-controls">
+              <input
+                type="range"
+                id="inputSizeRange"
+                min="1"
+                max="10"
+                value="8"
+                aria-label="Slider input size N"
+              />
+              <div class="toon-stepper">
+                <button type="button" class="stepper-btn" id="decNBtn" aria-label="Kurangi N">&minus;</button>
+                <input
+                  type="number"
+                  id="inputSizeNumber"
+                  min="1"
+                  max="10"
+                  value="8"
+                  aria-label="Input angka N"
+                />
+                <button type="button" class="stepper-btn" id="incNBtn" aria-label="Tambah N">+</button>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <button type="button" class="preset-chip" data-size="3">N = 3</button>
+              <button type="button" class="preset-chip" data-size="5">N = 5</button>
+              <button type="button" class="preset-chip active" data-size="8">N = 8</button>
+              <button type="button" class="preset-chip" data-size="10">N = 10 (Maks)</button>
+            </div>
+          </div>
+
+          <!-- Sumber & Tombol Run -->
+          <div class="field-block">
+            <label for="executionMode" class="field-label">Mesin Benchmark</label>
+            <div class="run-row">
+              <select id="executionMode" class="toon-select">
+                <option value="auto">Otomatis (Go API &rarr; Browser JS)</option>
+                <option value="local">Browser JS Lokal</option>
+              </select>
+
+              <button type="button" class="btn-toon-primary" id="runBenchmarkBtn">
+                <svg class="run-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M6.5 4.4a1.2 1.2 0 0 1 1.82-1.03l11.5 7.6a1.2 1.2 0 0 1 0 2.06l-11.5 7.6A1.2 1.2 0 0 1 6.5 19.6V4.4Z" />
+                </svg>
+                <span id="runBtnLabel">Jalankan!</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Kartu Ringkasan Hasil -->
+        <article class="toon-card card-summary">
+          <div class="card-head space-between">
+            <div>
+              <span class="step-pill pill-mint">Ringkasan</span>
+              <h2>Hasil Pada <span id="homeSummaryN">N = 8</span></h2>
+            </div>
+            <span class="sticker-badge mono" id="datasetTotalBadge">1.000 Siswa</span>
+          </div>
+
+          <div class="summary-stats">
+            <div class="stat-box box-perm">
+              <span class="stat-label">Total Permutasi (N!)</span>
+              <strong class="stat-num mono" id="kpiPermutasiVal">40.320</strong>
+              <small id="kpiPermutasiSub">Susunan untuk K1..K8</small>
+            </div>
+
+            <div class="stat-split">
+              <div class="stat-box box-iter" id="kpiIterCard">
+                <span class="stat-label">Iteratif (Heap's)</span>
+                <strong class="stat-num mono" id="kpiIterVal">-</strong>
+                <small class="mono" id="kpiIterSub">Menunggu...</small>
+              </div>
+
+              <div class="stat-box box-rek" id="kpiRekCard">
+                <span class="stat-label">Rekursif (Murni)</span>
+                <strong class="stat-num mono" id="kpiRekVal">-</strong>
+                <small class="mono" id="kpiRekSub">Menunggu...</small>
+              </div>
+            </div>
+
+            <div class="race-card">
+              <div class="race-top">
+                <span class="race-title">Adu Kecepatan (N=<span id="raceNLabel">8</span>)</span>
+                <span class="winner-sticker" id="kpiSummaryVal">-</span>
+              </div>
+              <div class="race-bars">
+                <div class="race-track">
+                  <span class="race-name mono">ITER</span>
+                  <div class="race-bar-bg">
+                    <div class="race-bar-fill fill-iter" id="raceBarIter" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div class="race-track">
+                  <span class="race-name mono">REK</span>
+                  <div class="race-bar-bg">
+                    <div class="race-bar-fill fill-rek" id="raceBarRek" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+              <small class="race-caption" id="kpiSummarySub">Bar yang lebih pendek berarti waktu eksekusi lebih cepat.</small>
+            </div>
+          </div>
+
+          <div class="quick-nav-row">
+            <button type="button" class="btn-toon-secondary" data-goto="grafik">
+              Lihat Grafik &rarr;
+            </button>
+            <button type="button" class="btn-toon-secondary" data-goto="tabel">
+              Lihat Tabel &rarr;
+            </button>
+            <button type="button" class="btn-toon-secondary" data-goto="simulasi">
+              Simulasi Swap &rarr;
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 2: GRAFIK RUNNING TIME                                        -->
+    <!-- ===================================================================== -->
+    <section class="view-section" id="view-grafik" aria-label="Halaman Grafik Running Time">
+      <article class="toon-card">
+        <div class="panel-header">
+          <div>
+            <div class="title-line">
+              <span class="step-pill pill-blue">Visualisasi</span>
+              <h2>Grafik Running Time</h2>
+            </div>
+            <p class="panel-sub">
+              Perbandingan pertumbuhan waktu untuk <span class="mono">N = 1</span> sampai <span class="mono" id="chartMaxN">8</span>
+              &bull; <span id="chartAlgoLabel">Iteratif &amp; Rekursif</span>
+            </p>
+          </div>
+
+          <div class="panel-tools">
+            <div class="toon-switch" role="group" aria-label="Skala sumbu Y">
+              <button type="button" class="tool-btn chart-toggle-btn active" data-scale="linear">Linear</button>
+              <button type="button" class="tool-btn chart-toggle-btn" data-scale="log">Log10</button>
+            </div>
+
+            <div class="toon-switch" role="group" aria-label="Satuan waktu grafik">
+              <button type="button" class="tool-btn unit-toggle-btn active" data-unit="ms">ms</button>
+              <button type="button" class="tool-btn unit-toggle-btn" data-unit="ns">ns</button>
+            </div>
+
+            <button type="button" class="btn-toon-secondary btn-sm" data-goto="beranda">
+              &larr; Ubah Input
+            </button>
+          </div>
+        </div>
+
+        <div class="chart-legend-bar">
+          <div class="legend-group">
+            <span class="legend-pill" id="legendIter">
+              <span class="legend-swatch swatch-iter"></span> Iteratif (Heap's)
+            </span>
+            <span class="legend-pill" id="legendRek">
+              <span class="legend-swatch swatch-rek"></span> Rekursif (Murni)
+            </span>
+          </div>
+          <span class="chart-tip">Sentuh atau arahkan kursor ke titik grafik untuk melihat detail</span>
+        </div>
+
+        <div class="chart-stage" id="chartContainer">
+          <canvas id="runningTimeChart" aria-label="Grafik running time iteratif vs rekursif"></canvas>
+          <div class="chart-tooltip" id="chartTooltip" hidden></div>
+        </div>
+
+        <div class="chart-takeaway" id="chartTakeaway">
+          Memuat kesimpulan grafik...
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 3: TABEL PERBANDINGAN                                         -->
+    <!-- ===================================================================== -->
+    <section class="view-section" id="view-tabel" aria-label="Halaman Tabel Perbandingan">
+      <article class="toon-card">
+        <div class="panel-header">
+          <div>
+            <div class="title-line">
+              <span class="step-pill pill-orange">Data Uji</span>
+              <h2>Tabel Perbandingan Running Time</h2>
+            </div>
+            <p class="panel-sub" id="tableSubtitle">
+              Menampilkan hasil N = 1 sampai <span class="mono" id="tableMaxN">8</span> (klik baris untuk menyorotnya)
+            </p>
+          </div>
+
+          <div class="panel-tools">
+            <div class="toon-switch" role="group" aria-label="Satuan waktu tabel">
+              <button type="button" class="tool-btn unit-toggle-btn active" data-unit="ms">ms</button>
+              <button type="button" class="tool-btn unit-toggle-btn" data-unit="ns">ns</button>
+            </div>
+
+            <button type="button" class="btn-toon-primary btn-sm" id="exportCsvBtn">
+              <svg class="btn-svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M13 3a1 1 0 1 0-2 0v9.59l-2.3-2.3a1 1 0 1 0-1.4 1.42l4 4a1 1 0 0 0 1.4 0l4-4a1 1 0 1 0-1.4-1.42L13 12.59V3ZM4 17a1 1 0 1 0-2 0v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 1 0-2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z" />
+              </svg>
+              <span>Export CSV</span>
+            </button>
+
+            <button type="button" class="btn-toon-secondary btn-sm" data-goto="beranda">
+              &larr; Ubah Input
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="toon-table">
+            <thead>
+              <tr id="benchmarkTableHead">
+                <th>Ukuran (N)</th>
+                <th>Kelompok</th>
+                <th class="num">Total Permutasi (N!)</th>
+                <th class="num col-iter">Iteratif (Heap's)</th>
+                <th class="num col-rek">Rekursif (Murni)</th>
+                <th class="col-comp">Pemenang</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkTableBody">
+              <tr>
+                <td colspan="6" class="empty-cell">Menjalankan benchmark...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 4: SIMULASI LANGKAH SWAP & ANALISIS KOMPLEKSITAS              -->
+    <!-- ===================================================================== -->
+    <section class="view-section" id="view-simulasi" aria-label="Halaman Simulasi dan Analisis">
+      <div class="sim-page-stack">
+        <!-- Simulasi Swap Kartun -->
+        <article class="toon-card">
+          <div class="panel-header">
+            <div>
+              <div class="title-line">
+                <span class="step-pill">Live Demo</span>
+                <h2>Arena Simulasi Swap Algoritma</h2>
+              </div>
+              <p class="panel-sub">
+                Lihat blok kelompok meluncur dan bertukar tempat secara langsung!
+              </p>
+            </div>
+
+            <div class="panel-tools">
+              <div class="toon-switch" role="group" aria-label="Jumlah kelompok simulasi">
+                <button type="button" class="tool-btn sim-n-btn active" data-sim-n="3">3 Kelompok</button>
+                <button type="button" class="tool-btn sim-n-btn" data-sim-n="4">4 Kelompok</button>
+              </div>
+
+              <div class="toon-switch" role="group" aria-label="Kecepatan simulasi">
+                <button type="button" class="tool-btn sim-speed-btn" data-speed="slow">0.5&times;</button>
+                <button type="button" class="tool-btn sim-speed-btn active" data-speed="normal">1&times;</button>
+                <button type="button" class="tool-btn sim-speed-btn" data-speed="fast">2&times;</button>
+              </div>
+
+              <button type="button" class="btn-toon-primary btn-sm" id="simPlayBtn">
+                <span id="simPlayLabel">Putar</span>
+              </button>
+              <button type="button" class="btn-toon-secondary btn-sm" id="simStepBtn">+1</button>
+              <button type="button" class="btn-toon-secondary btn-sm" id="simResetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="sim-lanes">
+            <div class="sim-lane lane-iter">
+              <div class="lane-head">
+                <span class="lane-title"><span class="dot dot-iter"></span> Iteratif (Heap's)</span>
+                <span class="lane-badge mono" id="simIterStatus">Siap</span>
+              </div>
+              <div class="tile-stage" id="simIterTiles"></div>
+              <div class="lane-stats mono">
+                <span>Permutasi: <strong id="simIterPerm">1 / 6</strong></span>
+                <span>Swap: <strong id="simIterSwaps">0</strong></span>
+                <span>Aksi: <strong id="simIterNote">Awal</strong></span>
+              </div>
+            </div>
+
+            <div class="sim-lane lane-rek">
+              <div class="lane-head">
+                <span class="lane-title"><span class="dot dot-rek"></span> Rekursif Murni</span>
+                <span class="lane-badge mono" id="simRekStatus">Siap</span>
+              </div>
+              <div class="tile-stage" id="simRekTiles"></div>
+              <div class="lane-stats mono">
+                <span>Permutasi: <strong id="simRekPerm">0 / 6</strong></span>
+                <span>Swap: <strong id="simRekSwaps">0</strong></span>
+                <span>Aksi: <strong id="simRekNote">Menunggu</strong></span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Analisis Kompleksitas & Dataset -->
+        <div class="info-two-col">
+          <article class="toon-card">
+            <div class="panel-header compact">
+              <div>
+                <h2>Analisis Kompleksitas O(n!)</h2>
+                <p class="panel-sub">Kenapa Heap's Iteratif lebih ngebut?</p>
+              </div>
+              <div class="toon-switch" role="group" aria-label="Pilih tab analisis">
+                <button type="button" class="tool-btn code-tab-btn active" data-tab="summary">Ringkas</button>
+                <button type="button" class="tool-btn code-tab-btn" data-tab="iter-code">Iteratif</button>
+                <button type="button" class="tool-btn code-tab-btn" data-tab="rek-code">Rekursif</button>
+              </div>
+            </div>
+
+            <div class="tab-panel active" id="tab-summary">
+              <div class="comp-stack">
+                <div class="comp-card comp-iter">
+                  <div class="comp-head">
+                    <strong>Iteratif (Heap's Algorithm)</strong>
+                    <span class="sticker-badge mono">O(n!)</span>
+                  </div>
+                  <p>
+                    Menghasilkan <span class="mono">n!</span> permutasi dengan hanya <strong>1 swap</strong> per langkah, ruang <span class="mono">O(n)</span> tanpa <em>call stack</em>.
+                  </p>
+                </div>
+
+                <div class="comp-card comp-rek">
+                  <div class="comp-head">
+                    <strong>Rekursif Murni (Tanpa Loop)</strong>
+                    <span class="sticker-badge mono">O(n!)</span>
+                  </div>
+                  <p>
+                    Melakukan <strong>swap &amp; backtrack</strong> (2 swap per cabang) serta pemanggilan rekursif ganda dengan kedalaman stack <span class="mono">~2n</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-panel" id="tab-iter-code">
+              <pre class="toon-code"><code>// Heap's Algorithm - Iteratif O(n!)
+for i &lt; n {
+    if c[i] &lt; i {
+        if i%2 == 0 {
+            arr[0], arr[i] = arr[i], arr[0]
+        } else {
+            arr[c[i]], arr[i] = arr[i], arr[c[i]]
+        }
+        count++
+        c[i]++
+        i = 0
+    } else {
+        c[i] = 0
+        i++
+    }
+}</code></pre>
+            </div>
+
+            <div class="tab-panel" id="tab-rek-code">
+              <pre class="toon-code"><code>// Permutasi Rekursif Murni O(n!)
+func permutasiRekursif(arr *tabKelompok, n, i int, count *int) {
+    if n == 1 {
+        *count++
+    } else if i &lt; n {
+        arr[i], arr[n-1] = arr[n-1], arr[i]
+        permutasiRekursif(arr, n-1, 0, count)
+        arr[i], arr[n-1] = arr[n-1], arr[i]
+        permutasiRekursif(arr, n, i+1, count)
+    }
+}</code></pre>
+            </div>
+          </article>
+
+          <article class="toon-card">
+            <div class="panel-header compact">
+              <div>
+                <h2>Info Dataset &amp; Backend</h2>
+                <p class="panel-sub">Studi kasus pembagian kelompok siswa</p>
+              </div>
+            </div>
+
+            <div class="info-list">
+              <div class="info-item">
+                <span>Dataset</span>
+                <strong class="mono">dataset/StudentsPerformance.csv</strong>
+              </div>
+              <div class="info-item">
+                <span>Total Siswa</span>
+                <strong id="datasetCountInfo">1.000 siswa</strong>
+              </div>
+              <div class="info-item">
+                <span>Pembagian</span>
+                <strong id="groupDivisionInfo">8 kelompok (~125 siswa/kelompok)</strong>
+              </div>
+              <div class="info-item">
+                <span>API Go (Opsional)</span>
+                <strong class="mono">http://localhost:8080/api/benchmark</strong>
+              </div>
+            </div>
+
+            <div class="group-box">
+              <span class="group-box-title">Kelompok Aktif (<span id="previewCountLabel">N = 8</span>):</span>
+              <div class="tray-chips" id="groupSampleList"></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="toon-footer">
+    <div class="container footer-inner">
+      <span>Tugas Besar Analisis Kompleksitas Algoritma</span>
+      <span class="mono">HTML &bull; CSS &bull; JS</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
